@@ -37,9 +37,8 @@ namespace Imaging.Helpers
         /// </summary>
         /// <param name="filePath">The file path.</param>
         /// <param name="width">The width.</param>
-        /// <param name="height">The height.</param>
         /// <returns>Returns a BitmapImage if successful; otherwise, null.</returns>
-        public static async Task<BitmapImage?> GetBitmapImageFileStreamAsync(string filePath, int width, int height)
+        public static async Task<BitmapImage?> GetBitmapImageFileStreamAsync(string filePath, int width)
         {
             if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath)) return null;
 
@@ -73,7 +72,7 @@ namespace Imaging.Helpers
                             $"Decoder returns Bitmap: {gdiBitmap.Width}x{gdiBitmap.Height}, " +
                             $"PixelFormat={gdiBitmap.PixelFormat}");
 
-                        return ConvertBitmapToBitmapSource(gdiBitmap, width, height);
+                        return ConvertBitmapToBitmapSource(gdiBitmap, width);
                     }
 
                     // Fallback to standard WPF stream loading for native formats (PNG, JPEG, etc.)
@@ -1110,15 +1109,14 @@ namespace Imaging.Helpers
         /// </summary>
         /// <param name="gdiBitmap">The GDI bitmap.</param>
         /// <param name="width">The width.</param>
-        /// <param name="height">The height.</param>
         /// <returns>Returns a BitmapImage.</returns>
-        private static BitmapImage ConvertBitmapToBitmapSource(Bitmap? gdiBitmap, int width, int height)
+        private static BitmapImage ConvertBitmapToBitmapSource(Bitmap? gdiBitmap, int width)
         {
             using var ms = new MemoryStream();
 
             // Resize or save directly depending on thumbnail sizing strategy
             // For thumbnails, saving as PNG into a memory stream is a reliable bridge to WPF
-            gdiBitmap.Save(ms, ImageFormat.Png);
+            gdiBitmap?.Save(ms, ImageFormat.Png);
             ms.Position = 0;
 
             var bitmapImage = new BitmapImage();

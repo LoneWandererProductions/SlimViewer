@@ -6,6 +6,8 @@
  * PROGRAMMER:  Peter Geinitz (Wayfarer)
  */
 
+// ReSharper disable MemberCanBeInternal
+
 using System.Runtime.CompilerServices;
 
 namespace Imaging.Texture
@@ -31,7 +33,7 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public static RawTextureBuffer GenerateNoise(int width,
             int height,
-            object noiseGenInstance, // Pass your custom NoiseGenerator wrapper
+            object? noiseGenInstance, // Pass your custom NoiseGenerator wrapper
             int minValue = 0,
             int maxValue = 255,
             int alpha = 255,
@@ -41,6 +43,12 @@ namespace Imaging.Texture
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance; // Resolves method call dynamically based on your class structure
 
             var idx = 0;
@@ -85,7 +93,7 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public static RawTextureBuffer GenerateWood(int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             int alpha = 255,
             double xyPeriod = 12.0,
             double turbulencePower = 0.1,
@@ -96,6 +104,12 @@ namespace Imaging.Texture
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var idx = 0;
@@ -228,7 +242,7 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public static RawTextureBuffer GenerateConcrete(int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             int minValue = 50,
             int maxValue = 200,
             int alpha = 255,
@@ -239,6 +253,11 @@ namespace Imaging.Texture
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var idx = 0;
@@ -256,6 +275,59 @@ namespace Imaging.Texture
                     span[idx++] = grayscale; // G
                     span[idx++] = grayscale; // R
                     span[idx++] = (byte)alpha; // A
+                }
+            }
+
+            return buffer;
+        }
+
+        /// <summary>
+        /// Generates realistic architectural concrete with fine grit, aggregate pores, and no topographic worm-rings.
+        /// </summary>
+        /// <param name="width">The width.</param>
+        /// <param name="height">The height.</param>
+        /// <param name="noiseGenInstance">The noise gen instance.</param>
+        /// <param name="baseTone">The base tone.</param>
+        /// <param name="gritSpread">The grit spread.</param>
+        /// <returns>A raw texture buffer containing the generated porous concrete texture.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+        public static RawTextureBuffer GenerateConcretePorous(
+            int width,
+            int height,
+            object? noiseGenInstance,
+            byte baseTone = 140,
+            byte gritSpread = 22)
+        {
+            var buffer = new RawTextureBuffer(width, height);
+            var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
+            dynamic noiseGen = noiseGenInstance;
+
+            var idx = 0;
+            for (var y = 0; y < height; y++)
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    // 1. Broad smooth macro patches
+                    var macro = (double)noiseGen.SmoothNoise(x / 48.0, y / 48.0);
+
+                    // 2. Medium concrete aggregate speckles
+                    var mid = (double)noiseGen.SmoothNoise(x / 12.0, y / 12.0) * 0.4;
+
+                    // 3. Fine surface pores (high frequency)
+                    var micro = ((double)noiseGen.GetNoise(x, y) - 0.5) * 0.35;
+
+                    var val = Math.Clamp(macro * 0.6 + mid + micro, 0.0, 1.0);
+                    var colorVal = (byte)Math.Clamp(baseTone - gritSpread + (int)(gritSpread * 2.0 * val), 0, 255);
+
+                    span[idx++] = colorVal; // B
+                    span[idx++] = colorVal; // G
+                    span[idx++] = colorVal; // R
+                    span[idx++] = 255; // A
                 }
             }
 
@@ -395,12 +467,17 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public static RawTextureBuffer GenerateClouds(int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             int alpha = 255,
             double turbulenceSize = 64)
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var idx = 0;
@@ -442,7 +519,7 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public static RawTextureBuffer GenerateMarble(int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             double xPeriod = 5.0,
             double yPeriod = 10.0,
             int alpha = 255,
@@ -454,6 +531,11 @@ namespace Imaging.Texture
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var idx = 0;
@@ -491,7 +573,7 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public static RawTextureBuffer GenerateWave(int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             int alpha = 255,
             double xyPeriod = 12.0,
             double turbulencePower = 0.1,
@@ -499,6 +581,11 @@ namespace Imaging.Texture
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var idx = 0;
@@ -621,6 +708,99 @@ namespace Imaging.Texture
         }
 
         /// <summary>
+        /// Generates realistic flat-top cobblestones with defined grout lines instead of spherical bubbles.
+        /// </summary>
+        /// <param name="width">The width.</param>
+        /// <param name="height">The height.</param>
+        /// <param name="cellSize">Size of the cell.</param>
+        /// <param name="stoneR">The stone r.</param>
+        /// <param name="stoneG">The stone g.</param>
+        /// <param name="stoneB">The stone b.</param>
+        /// <param name="groutR">The grout r.</param>
+        /// <param name="groutG">The grout g.</param>
+        /// <param name="groutB">The grout b.</param>
+        /// <returns>The generated raw texture buffer.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+        public static RawTextureBuffer GenerateCobblestoneBeveled(
+            int width,
+            int height,
+            int cellSize = 28,
+            byte stoneR = 128, byte stoneG = 132, byte stoneB = 138,
+            byte groutR = 45, byte groutG = 48, byte groutB = 52)
+        {
+            var buffer = new RawTextureBuffer(width, height);
+            var span = buffer.AsSpan();
+            var rand = new Random(4242);
+
+            var gridCols = (width / cellSize) + 2;
+            var gridRows = (height / cellSize) + 2;
+            var pointsX = new int[gridCols, gridRows];
+            var pointsY = new int[gridCols, gridRows];
+
+            for (var y = 0; y < gridRows; y++)
+            {
+                for (var x = 0; x < gridCols; x++)
+                {
+                    pointsX[x, y] = (x * cellSize) + rand.Next(2, cellSize - 2);
+                    pointsY[x, y] = (y * cellSize) + rand.Next(2, cellSize - 2);
+                }
+            }
+
+            var idx = 0;
+
+            for (var y = 0; y < height; y++)
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    var cellX = x / cellSize;
+                    var cellY = y / cellSize;
+
+                    var d1 = double.MaxValue;
+                    var d2 = double.MaxValue;
+
+                    var startX = Math.Max(0, cellX - 1);
+                    var endX = Math.Min(gridCols - 1, cellX + 1);
+                    var startY = Math.Max(0, cellY - 1);
+                    var endY = Math.Min(gridRows - 1, cellY + 1);
+
+                    for (var cy = startY; cy <= endY; cy++)
+                    {
+                        for (var cx = startX; cx <= endX; cx++)
+                        {
+                            var dx = x - pointsX[cx, cy];
+                            var dy = y - pointsY[cx, cy];
+                            var dist = Math.Sqrt(dx * dx + dy * dy);
+
+                            if (dist < d1)
+                            {
+                                d2 = d1;
+                                d1 = dist;
+                            }
+                            else if (dist < d2)
+                            {
+                                d2 = dist;
+                            }
+                        }
+                    }
+
+                    // F2 - F1 is 0 at the grout border, and large inside the stone
+                    var borderDist = d2 - d1;
+
+                    // Sharp bevel: Stones stay completely flat until 2.5 pixels to the seam
+                    var stoneFactor = Math.Clamp(borderDist / 3.0, 0.0, 1.0);
+                    stoneFactor = Math.Pow(stoneFactor, 0.35); // Rapid curve to flat plateau
+
+                    span[idx++] = (byte)(groutB + (stoneB - groutB) * stoneFactor);
+                    span[idx++] = (byte)(groutG + (stoneG - groutG) * stoneFactor);
+                    span[idx++] = (byte)(groutR + (stoneR - groutR) * stoneFactor);
+                    span[idx++] = 255;
+                }
+            }
+
+            return buffer;
+        }
+
+        /// <summary>
         /// Generates a texture by mapping turbulence noise to a predefined array of colors (Color Ramp).
         /// Ideal for lava, magic auras, and water.
         /// </summary>
@@ -634,13 +814,24 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public static RawTextureBuffer GenerateColorMapped(int width,
             int height,
-            object noiseGenInstance,
-            byte[] colorRampRgb, // Format: [R1,G1,B1, R2,G2,B2, ...]
+            object? noiseGenInstance,
+            byte[]? colorRampRgb, // Format: [R1,G1,B1, R2,G2,B2, ...]
             double turbulenceSize = 64.0,
             int alpha = 255)
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
+            if (colorRampRgb == null || colorRampRgb.Length < 12)
+            {
+                return buffer; // Invalid palette, return empty buffer
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var numColors = colorRampRgb.Length / 3;
@@ -695,10 +886,16 @@ namespace Imaging.Texture
             int height,
             int cellSize,
             int alpha,
-            byte[] centerRgb,
-            byte[] edgeRgb)
+            byte[]? centerRgb,
+            byte[]? edgeRgb)
         {
             var buffer = new RawTextureBuffer(width, height);
+
+            if (centerRgb == null ||
+                centerRgb.Length < 3 ||
+                edgeRgb == null ||
+                edgeRgb.Length < 3) return buffer; // Invalid color arrays, return empty buffer
+
             var span = buffer.AsSpan();
             var rand = new Random(12345);
 
@@ -792,8 +989,8 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         internal static RawTextureBuffer GenerateWarpedMapped(int width,
             int height,
-            object noiseGenInstance,
-            byte[] colorRampRgb,
+            object? noiseGenInstance,
+            byte[]? colorRampRgb,
             double turbulenceSize,
             double warpScale,
             double warpStrength,
@@ -801,6 +998,11 @@ namespace Imaging.Texture
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var numColors = colorRampRgb.Length / 3;
@@ -858,8 +1060,8 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         internal static RawTextureBuffer GenerateRidgedMapped(int width,
             int height,
-            object noiseGenInstance,
-            byte[] colorRampRgb,
+            object? noiseGenInstance,
+            byte[]? colorRampRgb,
             double turbulenceSize,
             int octaves,
             double persistence,
@@ -867,6 +1069,11 @@ namespace Imaging.Texture
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var numColors = colorRampRgb.Length / 3;
@@ -960,7 +1167,7 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         internal static RawTextureBuffer GenerateFoliage(int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             int leafSize = 40,
             int alpha = 255,
             byte leafR = 34, byte leafG = 110, byte leafB = 24, // Main Leaf Green
@@ -969,6 +1176,11 @@ namespace Imaging.Texture
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
             var rand = new Random(54321); // Grounded stable seed
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var gridCols = (width / leafSize) + 2;
@@ -1051,6 +1263,640 @@ namespace Imaging.Texture
             return buffer;
         }
 
+
+        /// <summary>
+        /// Generates a pixel-art volumetric leaf cloud texture with scalloped cluster edges,
+        /// discrete toon-shaded color steps, and a dark outer perimeter outline.
+        /// </summary>
+        /// <param name="width">The width.</param>
+        /// <param name="height">The height.</param>
+        /// <param name="noiseGenInstance">The noise gen instance.</param>
+        /// <param name="colorPalette">The color palette.</param>
+        /// <param name="gridCells">The grid cells.</param>
+        /// <param name="clusterCoverage">The cluster coverage.</param>
+        /// <param name="fillArea">if set to <c>true</c> [fill area].</param>
+        /// <returns>
+        /// The generated raw texture buffer.
+        /// </returns>
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+        public static RawTextureBuffer GenerateVolumetricLeafCloud(
+            int width,
+            int height,
+            object? noiseGenInstance,
+            byte[]? colorPalette = null,
+            int gridCells = 6,
+            double clusterCoverage = 0.72,
+            bool fillArea = false)
+        {
+            var buffer = new RawTextureBuffer(width, height);
+            var span = buffer.AsSpan();
+
+            // Paletten-Auflösung: Fängt 12-Byte (Standard) und 15-Byte-Paletten sicher ab
+            byte rHi, gHi, bHi;
+            byte rSun, gSun, bSun;
+            byte rMid, gMid, bMid;
+            byte rShd, gShd, bShd;
+            byte rOut, gOut, bOut;
+
+            if (colorPalette?.Length >= 15)
+            {
+                rHi = colorPalette[0];
+                gHi = colorPalette[1];
+                bHi = colorPalette[2];
+                rSun = colorPalette[3];
+                gSun = colorPalette[4];
+                bSun = colorPalette[5];
+                rMid = colorPalette[6];
+                gMid = colorPalette[7];
+                bMid = colorPalette[8];
+                rShd = colorPalette[9];
+                gShd = colorPalette[10];
+                bShd = colorPalette[11];
+                rOut = colorPalette[12];
+                gOut = colorPalette[13];
+                bOut = colorPalette[14];
+            }
+            else if (colorPalette?.Length >= 12)
+            {
+                // 12-Byte-Palette (Highlight, Midtone, Shadow, Gap/Mortar)
+                rHi = colorPalette[0];
+                gHi = colorPalette[1];
+                bHi = colorPalette[2];
+                rSun = (byte)((colorPalette[0] + colorPalette[3]) / 2);
+                gSun = (byte)((colorPalette[1] + colorPalette[4]) / 2);
+                bSun = (byte)((colorPalette[2] + colorPalette[5]) / 2);
+                rMid = colorPalette[3];
+                gMid = colorPalette[4];
+                bMid = colorPalette[5];
+                rShd = colorPalette[6];
+                gShd = colorPalette[7];
+                bShd = colorPalette[8];
+                rOut = colorPalette[9];
+                gOut = colorPalette[10];
+                bOut = colorPalette[11];
+            }
+            else
+            {
+                // 5-Ton Fallback
+                rHi = 205;
+                gHi = 228;
+                bHi = 135;
+                rSun = 155;
+                gSun = 196;
+                bSun = 82;
+                rMid = 92;
+                gMid = 138;
+                bMid = 56;
+                rShd = 48;
+                gShd = 82;
+                bShd = 40;
+                rOut = 24;
+                gOut = 36;
+                bOut = 22;
+            }
+
+            var cellW = (double)width / gridCells;
+            var cellH = (double)height / gridCells;
+            var maxRadius = (cellW + cellH) * 0.5 * clusterCoverage;
+
+            var rand = new Random(1337);
+            var points = new (double x, double y)[gridCells, gridCells];
+            for (var gy = 0; gy < gridCells; gy++)
+            {
+                for (var gx = 0; gx < gridCells; gx++)
+                {
+                    points[gx, gy] = (
+                        gx * cellW + (0.25 + 0.5 * rand.NextDouble()) * cellW,
+                        gy * cellH + (0.25 + 0.5 * rand.NextDouble()) * cellH
+                    );
+                }
+            }
+
+            dynamic? noiseGen = noiseGenInstance;
+            var idx = 0;
+
+            for (var y = 0; y < height; y++)
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    var warpX = 0.0;
+                    var warpY = 0.0;
+                    if (noiseGen != null)
+                    {
+                        warpX = ((double)noiseGen.SmoothNoise(x / 12.0, y / 12.0) - 0.5) * 7.0;
+                        warpY = ((double)noiseGen.SmoothNoise((x + 64) / 12.0, (y + 64) / 12.0) - 0.5) * 7.0;
+                    }
+
+                    var sampleX = x + warpX;
+                    var sampleY = y + warpY;
+
+                    var cellX = (int)Math.Floor(sampleX / cellW);
+                    var cellY = (int)Math.Floor(sampleY / cellH);
+
+                    var minDist = double.MaxValue;
+                    double cDx = 0.0, cDy = 0.0;
+
+                    for (var ny = -1; ny <= 1; ny++)
+                    {
+                        for (var nx = -1; nx <= 1; nx++)
+                        {
+                            var cx = (cellX + nx + gridCells * 4) % gridCells;
+                            var cy = (cellY + ny + gridCells * 4) % gridCells;
+
+                            var pt = points[cx, cy];
+                            var px = pt.x;
+                            var py = pt.y;
+
+                            if (cellX + nx < 0) px -= width;
+                            if (cellX + nx >= gridCells) px += width;
+                            if (cellY + ny < 0) py -= height;
+                            if (cellY + ny >= gridCells) py += height;
+
+                            var dx = sampleX - px;
+                            var dy = sampleY - py;
+                            var dist = Math.Sqrt(dx * dx + dy * dy);
+
+                            if (dist < minDist)
+                            {
+                                minDist = dist;
+                                cDx = dx;
+                                cDy = dy;
+                            }
+                        }
+                    }
+
+                    var normR = minDist / maxRadius;
+
+                    if (normR >= 1.0)
+                    {
+                        if (fillArea)
+                        {
+                            span[idx++] = bOut;
+                            span[idx++] = gOut;
+                            span[idx++] = rOut;
+                            span[idx++] = 255;
+                        }
+                        else
+                        {
+                            span[idx++] = 0;
+                            span[idx++] = 0;
+                            span[idx++] = 0;
+                            span[idx++] = 0;
+                        }
+
+                        continue;
+                    }
+
+                    if (normR > 0.88)
+                    {
+                        span[idx++] = bOut;
+                        span[idx++] = gOut;
+                        span[idx++] = rOut;
+                        span[idx++] = 255;
+                        continue;
+                    }
+
+                    var sphereH = Math.Sqrt(Math.Max(0.0, 1.0 - normR * normR));
+                    var light = sphereH * 0.55 - ((cDx + cDy) / maxRadius) * 0.35 + 0.40;
+
+                    if (noiseGen != null)
+                    {
+                        var grit = ((double)noiseGen.GetNoise(x, y) - 0.5) * 0.08;
+                        light += grit;
+                    }
+
+                    byte r, g, b;
+                    if (light > 0.82)
+                    {
+                        r = rHi;
+                        g = gHi;
+                        b = bHi;
+                    }
+                    else if (light > 0.62)
+                    {
+                        r = rSun;
+                        g = gSun;
+                        b = bSun;
+                    }
+                    else if (light > 0.40)
+                    {
+                        r = rMid;
+                        g = gMid;
+                        b = bMid;
+                    }
+                    else if (light > 0.22)
+                    {
+                        r = rShd;
+                        g = gShd;
+                        b = bShd;
+                    }
+                    else
+                    {
+                        r = rOut;
+                        g = gOut;
+                        b = bOut;
+                    }
+
+                    span[idx++] = b;
+                    span[idx++] = g;
+                    span[idx++] = r;
+                    span[idx++] = 255;
+                }
+            }
+
+            return buffer;
+        }
+
+        /// <summary>
+        /// Generates the volumetric leaf cloud hard edges.
+        /// </summary>
+        /// <param name="width">The width.</param>
+        /// <param name="height">The height.</param>
+        /// <param name="noiseGenInstance">The noise gen instance.</param>
+        /// <param name="colorPalette">The color palette.</param>
+        /// <param name="gridCells">The grid cells.</param>
+        /// <param name="clusterCoverage">The cluster coverage.</param>
+        /// <param name="fillArea">if set to <c>true</c> [fill area].</param>
+        /// <returns>
+        /// The generated raw texture buffer.
+        /// </returns>
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+        public static RawTextureBuffer GenerateVolumetricLeafCloudHardEdges(
+            int width,
+            int height,
+            object? noiseGenInstance,
+            byte[]? colorPalette = null,
+            int gridCells = 6,
+            double clusterCoverage = 0.72,
+            bool fillArea = false)
+        {
+            var buffer = new RawTextureBuffer(width, height);
+            var span = buffer.AsSpan();
+
+            // Color unpacking: Supports 12-byte (4 colors) and 15-byte palettes (5 colors)
+            byte rHi, gHi, bHi;
+            byte rSun, gSun, bSun;
+            byte rMid, gMid, bMid;
+            byte rShd, gShd, bShd;
+            byte rOut, gOut, bOut;
+
+            if (colorPalette?.Length >= 15)
+            {
+                // 5-Color Palette: [Tip, Sunlit, Midtone, Shadow, Outline/Mortar]
+                rHi = colorPalette[0];
+                gHi = colorPalette[1];
+                bHi = colorPalette[2];
+                rSun = colorPalette[3];
+                gSun = colorPalette[4];
+                bSun = colorPalette[5];
+                rMid = colorPalette[6];
+                gMid = colorPalette[7];
+                bMid = colorPalette[8];
+                rShd = colorPalette[9];
+                gShd = colorPalette[10];
+                bShd = colorPalette[11];
+                rOut = colorPalette[12];
+                gOut = colorPalette[13];
+                bOut = colorPalette[14];
+            }
+            else if (colorPalette?.Length >= 12)
+            {
+                // Project-Standard (4 colors): [Highlight, Base/Mid, Shadow, Gap/Mortar]
+                rHi = colorPalette[0];
+                gHi = colorPalette[1];
+                bHi = colorPalette[2];
+                // Calculate Sunlit as an intermediate tone between Highlight and Midtone
+                rSun = (byte)((colorPalette[0] + colorPalette[3]) / 2);
+                gSun = (byte)((colorPalette[1] + colorPalette[4]) / 2);
+                bSun = (byte)((colorPalette[2] + colorPalette[5]) / 2);
+                rMid = colorPalette[3];
+                gMid = colorPalette[4];
+                bMid = colorPalette[5];
+                rShd = colorPalette[6];
+                gShd = colorPalette[7];
+                bShd = colorPalette[8];
+                rOut = colorPalette[9];
+                gOut = colorPalette[10];
+                bOut = colorPalette[11]; // Mortar / Gap
+            }
+            else
+            {
+                // Fallback: 5-Tone Pixel-Art Palette
+                rHi = 205;
+                gHi = 228;
+                bHi = 135; // Highlight Tip (Pale Lime)
+                rSun = 155;
+                gSun = 196;
+                bSun = 82; // Sunlit (Bright Yellow-Green)
+                rMid = 92;
+                gMid = 138;
+                bMid = 56; // Midtone Green
+                rShd = 48;
+                gShd = 82;
+                bShd = 40; // Shadow Green
+                rOut = 24;
+                gOut = 36;
+                bOut = 22; // Outline / Deep Crevice
+            }
+
+            var cellW = (double)width / gridCells;
+            var cellH = (double)height / gridCells;
+            var maxRadius = (cellW + cellH) * 0.5 * clusterCoverage;
+
+            var rand = new Random(1337);
+            var points = new (double x, double y)[gridCells, gridCells];
+            for (var gy = 0; gy < gridCells; gy++)
+            {
+                for (var gx = 0; gx < gridCells; gx++)
+                {
+                    points[gx, gy] = (
+                        gx * cellW + (0.25 + 0.5 * rand.NextDouble()) * cellW,
+                        gy * cellH + (0.25 + 0.5 * rand.NextDouble()) * cellH
+                    );
+                }
+            }
+
+            dynamic? noiseGen = noiseGenInstance;
+            var idx = 0;
+
+            for (var y = 0; y < height; y++)
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    // 1. Domain Warp: Breaks circular Voronoi cells into leaf contours
+                    var warpX = 0.0;
+                    var warpY = 0.0;
+                    if (noiseGen != null)
+                    {
+                        warpX = ((double)noiseGen.SmoothNoise(x / 12.0, y / 12.0) - 0.5) * 7.0;
+                        warpY = ((double)noiseGen.SmoothNoise((x + 64) / 12.0, (y + 64) / 12.0) - 0.5) * 7.0;
+                    }
+
+                    var sampleX = x + warpX;
+                    var sampleY = y + warpY;
+
+                    var cellX = (int)Math.Floor(sampleX / cellW);
+                    var cellY = (int)Math.Floor(sampleY / cellH);
+
+                    var minDist = double.MaxValue;
+                    double cDx = 0.0, cDy = 0.0;
+
+                    for (var ny = -1; ny <= 1; ny++)
+                    {
+                        for (var nx = -1; nx <= 1; nx++)
+                        {
+                            var cx = (cellX + nx + gridCells * 4) % gridCells;
+                            var cy = (cellY + ny + gridCells * 4) % gridCells;
+
+                            var pt = points[cx, cy];
+                            var px = pt.x;
+                            var py = pt.y;
+
+                            if (cellX + nx < 0) px -= width;
+                            if (cellX + nx >= gridCells) px += width;
+                            if (cellY + ny < 0) py -= height;
+                            if (cellY + ny >= gridCells) py += height;
+
+                            var dx = sampleX - px;
+                            var dy = sampleY - py;
+                            var dist = Math.Sqrt(dx * dx + dy * dy);
+
+                            if (dist < minDist)
+                            {
+                                minDist = dist;
+                                cDx = dx;
+                                cDy = dy;
+                            }
+                        }
+                    }
+
+                    var normR = minDist / maxRadius;
+
+                    // Outside the leaf puffs
+                    if (normR >= 1.0)
+                    {
+                        if (fillArea)
+                        {
+                            span[idx++] = bOut;
+                            span[idx++] = gOut;
+                            span[idx++] = rOut;
+                            span[idx++] = 255;
+                        }
+                        else
+                        {
+                            span[idx++] = 0;
+                            span[idx++] = 0;
+                            span[idx++] = 0;
+                            span[idx++] = 0;
+                        }
+
+                        continue;
+                    }
+
+                    // 2. Dark Outline: Pixel-Art contour around each cluster
+                    if (normR > 0.88)
+                    {
+                        span[idx++] = bOut;
+                        span[idx++] = gOut;
+                        span[idx++] = rOut;
+                        span[idx++] = 255;
+                        continue;
+                    }
+
+                    // 3. Spherical Pseudo-Normal Lighting (Light from Top-Left)
+                    var sphereH = Math.Sqrt(Math.Max(0.0, 1.0 - normR * normR));
+                    var light = sphereH * 0.55 - ((cDx + cDy) / maxRadius) * 0.35 + 0.40;
+
+                    if (noiseGen != null)
+                    {
+                        var grit = ((double)noiseGen.GetNoise(x, y) - 0.5) * 0.08;
+                        light += grit;
+                    }
+
+                    // 4. Discreet Quantization in Palette Steps
+                    byte r, g, b;
+                    if (light > 0.82)
+                    {
+                        r = rHi;
+                        g = gHi;
+                        b = bHi;
+                    }
+                    else if (light > 0.62)
+                    {
+                        r = rSun;
+                        g = gSun;
+                        b = bSun;
+                    }
+                    else if (light > 0.40)
+                    {
+                        r = rMid;
+                        g = gMid;
+                        b = bMid;
+                    }
+                    else if (light > 0.22)
+                    {
+                        r = rShd;
+                        g = gShd;
+                        b = bShd;
+                    }
+                    else
+                    {
+                        r = rOut;
+                        g = gOut;
+                        b = bOut;
+                    }
+
+                    span[idx++] = b;
+                    span[idx++] = g;
+                    span[idx++] = r;
+                    span[idx++] = 255;
+                }
+            }
+
+            return buffer;
+        }
+
+        /// <summary>
+        /// Generates clean, stylized leaf clumps suitable for low-poly tree meshes and terrain overlays.
+        /// Leaves lighting to the 3D engine while providing rich organic micro-shapes and clean alpha silhouettes.
+        /// </summary>
+        /// <param name="width">The width.</param>
+        /// <param name="height">The height.</param>
+        /// <param name="noiseGenInstance">The noise gen instance.</param>
+        /// <param name="clusterSize">Size of the cluster.</param>
+        /// <param name="transparentGaps">if set to <c>true</c> [transparent gaps].</param>
+        /// <param name="baseR">The base r.</param>
+        /// <param name="baseG">The base g.</param>
+        /// <param name="baseB">The base b.</param>
+        /// <param name="highlightR">The highlight r.</param>
+        /// <param name="highlightG">The highlight g.</param>
+        /// <param name="highlightB">The highlight b.</param>
+        /// <param name="shadowR">The shadow r.</param>
+        /// <param name="shadowG">The shadow g.</param>
+        /// <param name="shadowB">The shadow b.</param>
+        /// <returns>The generated raw texture buffer.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+        public static RawTextureBuffer GenerateStylizedFoliage(
+            int width,
+            int height,
+            object? noiseGenInstance,
+            int clusterSize = 32,
+            bool transparentGaps = true,
+            byte baseR = 52, byte baseG = 125, byte baseB = 38, // Mid foliage green
+            byte highlightR = 108, byte highlightG = 175, byte highlightB = 45, // Sunlit tint
+            byte shadowR = 28, byte shadowG = 75, byte shadowB = 26) // Ambient crevice green
+        {
+            var buffer = new RawTextureBuffer(width, height);
+            var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
+            dynamic noiseGen = noiseGenInstance;
+
+            var rand = new Random(1337);
+            var gridCols = (width / clusterSize) + 2;
+            var gridRows = (height / clusterSize) + 2;
+            var pointsX = new int[gridCols, gridRows];
+            var pointsY = new int[gridCols, gridRows];
+
+            for (var y = 0; y < gridRows; y++)
+            {
+                for (var x = 0; x < gridCols; x++)
+                {
+                    pointsX[x, y] = (x * clusterSize) + rand.Next(2, clusterSize - 2);
+                    pointsY[x, y] = (y * clusterSize) + rand.Next(2, clusterSize - 2);
+                }
+            }
+
+            var idx = 0;
+
+            for (var y = 0; y < height; y++)
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    // 1. Organic domain-warp for jagged leaf edges instead of smooth spheres
+                    var warpX = ((double)noiseGen.SmoothNoise(x / 12.0, y / 12.0) - 0.5) * 8.0;
+                    var warpY = ((double)noiseGen.SmoothNoise((x + 64) / 12.0, (y + 64) / 12.0) - 0.5) * 8.0;
+
+                    var px = x + warpX;
+                    var py = y + warpY;
+
+                    var cellX = (int)px / clusterSize;
+                    var cellY = (int)py / clusterSize;
+
+                    var d1 = double.MaxValue;
+                    var d2 = double.MaxValue;
+
+                    var startX = Math.Max(0, cellX - 1);
+                    var endX = Math.Min(gridCols - 1, cellX + 1);
+                    var startY = Math.Max(0, cellY - 1);
+                    var endY = Math.Min(gridRows - 1, cellY + 1);
+
+                    for (var cy = startY; cy <= endY; cy++)
+                    {
+                        for (var cx = startX; cx <= endX; cx++)
+                        {
+                            var dx = px - pointsX[cx, cy];
+                            var dy = py - pointsY[cx, cy];
+                            var dist = Math.Sqrt(dx * dx + dy * dy);
+
+                            if (dist < d1)
+                            {
+                                d2 = d1;
+                                d1 = dist;
+                            }
+                            else if (dist < d2)
+                            {
+                                d2 = dist;
+                            }
+                        }
+                    }
+
+                    // Clump core factor: flat plateau in the center, dropping sharply at edges
+                    var edgeDistance = (d2 - d1) / (clusterSize * 0.45);
+                    var leafCoverage = Math.Clamp(edgeDistance, 0.0, 1.0);
+
+                    // Large macro noise for subtle tone variations across the canopy
+                    var canopyGradient = (double)noiseGen.SmoothNoise(x / 48.0, y / 48.0);
+
+                    if (transparentGaps && leafCoverage < 0.25)
+                    {
+                        span[idx++] = 0;
+                        span[idx++] = 0;
+                        span[idx++] = 0;
+                        span[idx++] = 0; // Transparent cutout for low-poly tree card meshes
+                        continue;
+                    }
+
+                    // Soft color blend (No harsh black crevices!)
+                    byte r, g, b;
+                    if (canopyGradient > 0.5)
+                    {
+                        var t = (canopyGradient - 0.5) * 2.0;
+                        r = (byte)(baseR + (highlightR - baseR) * t);
+                        g = (byte)(baseG + (highlightG - baseG) * t);
+                        b = (byte)(baseB + (highlightB - baseB) * t);
+                    }
+                    else
+                    {
+                        var t = (0.5 - canopyGradient) * 2.0;
+                        r = (byte)(baseR + (shadowR - baseR) * t);
+                        g = (byte)(baseG + (shadowG - baseG) * t);
+                        b = (byte)(baseB + (shadowB - baseB) * t);
+                    }
+
+                    span[idx++] = b;
+                    span[idx++] = g;
+                    span[idx++] = r;
+                    span[idx++] = 255;
+                }
+            }
+
+            return buffer;
+        }
+
         /// <summary>
         /// Generates a rough, furrowed tree bark texture using anisotropic domain-warped noise.
         /// </summary>
@@ -1071,7 +1917,7 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         internal static RawTextureBuffer GenerateTreeBark(int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             int alpha = 255,
             double scaleX = 16.0,
             double scaleY = 70.0,
@@ -1081,6 +1927,11 @@ namespace Imaging.Texture
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var idx = 0;
@@ -1117,6 +1968,97 @@ namespace Imaging.Texture
 
 
         /// <summary>
+        /// Generates twisted, corded tree bark with deep longitudinal furrows and quantized toon shading.
+        /// </summary>
+        /// <param name="width">The width.</param>
+        /// <param name="height">The height.</param>
+        /// <param name="noiseGenInstance">The noise gen instance.</param>
+        /// <param name="alpha">The alpha.</param>
+        /// <param name="scaleX">The scale x.</param>
+        /// <param name="scaleY">The scale y.</param>
+        /// <param name="warpStrength">The warp strength.</param>
+        /// <param name="barkR">The bark r.</param>
+        /// <param name="barkG">The bark g.</param>
+        /// <param name="barkB">The bark b.</param>
+        /// <param name="woodR">The wood r.</param>
+        /// <param name="woodG">The wood g.</param>
+        /// <param name="woodB">The wood b.</param>
+        /// <returns>The generated raw texture buffer.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+        internal static RawTextureBuffer GenerateGnarledTreeBark(
+            int width,
+            int height,
+            object? noiseGenInstance,
+            int alpha = 255,
+            double scaleX = 14.0,
+            double scaleY = 64.0,
+            double warpStrength = 16.0,
+            byte barkR = 34, byte barkG = 20, byte barkB = 24, // Deep Furrow Dark Violet-Brown
+            byte woodR = 145, byte woodG = 82, byte woodB = 58) // Raised Cord Terracotta-Brown
+        {
+            var buffer = new RawTextureBuffer(width, height);
+            var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
+            dynamic noiseGen = noiseGenInstance;
+
+            // Palette steps: [Crevice Shadow, Low Furrow, Midtone Wood, Ridge Warmth, Rim Specular]
+            var barkPalette = new (byte r, byte g, byte b)[]
+            {
+                (34, 20, 24), // 0: Deep Crevice Black-Brown
+                (58, 32, 34), // 1: Furrow Shadow
+                (96, 52, 44), // 2: Body Bark Wood
+                (142, 80, 58), // 3: Sunlit Muscular Cord
+                (185, 118, 88) // 4: Edge Highlight
+            };
+
+            var idx = 0;
+            for (var y = 0; y < height; y++)
+            {
+                for (var x = 0; x < width; x++)
+                {
+                    // 1. Helical spiral warp: skews fibers diagonally to create the twisted trunk effect
+                    var helicalShift = (y / (double)height) * 28.0;
+
+                    // 2. High-frequency domain warp for jagged wood grain
+                    var warpX = (double)noiseGen.SmoothNoise((x + helicalShift) / 18.0, y / 24.0) * warpStrength;
+                    var warpY = (double)noiseGen.SmoothNoise((x - helicalShift) / 24.0, y / 18.0) *
+                                (warpStrength * 0.4);
+
+                    var freqX = (x + helicalShift + warpX) / scaleX;
+                    var freqY = (y + warpY) / scaleY;
+
+                    // 3. Multi-frequency longitudinal ridges
+                    var primaryGrain = (double)noiseGen.SmoothNoise(freqX, freqY);
+                    var fineStrands = (double)noiseGen.SmoothNoise((x + helicalShift) / 4.0, y / 8.0) * 0.20;
+
+                    // Power curve sharpens the furrow valleys into dark cuts
+                    var barkVal = Math.Clamp(primaryGrain + fineStrands, 0.0, 1.0);
+                    var cordIntensity = Math.Pow(barkVal, 2.2);
+
+                    // 4. Cel-shading quantization
+                    int step;
+                    if (cordIntensity > 0.78) step = 4;
+                    else if (cordIntensity > 0.54) step = 3;
+                    else if (cordIntensity > 0.32) step = 2;
+                    else if (cordIntensity > 0.14) step = 1;
+                    else step = 0;
+
+                    var (r, g, b) = barkPalette[step];
+                    span[idx++] = b;
+                    span[idx++] = g;
+                    span[idx++] = r;
+                    span[idx++] = (byte)alpha;
+                }
+            }
+
+            return buffer;
+        }
+
+        /// <summary>
         /// Generates a longitudinal wooden plank texture with sweeping grain and cathedral arches.
         /// </summary>
         /// <param name="width">The width.</param>
@@ -1136,7 +2078,7 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         internal static RawTextureBuffer GenerateWoodPlank(int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             int alpha = 255,
             double xyPeriod = 6.0,
             double turbulencePower = 0.15,
@@ -1146,6 +2088,11 @@ namespace Imaging.Texture
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var idx = 0;
@@ -1198,12 +2145,17 @@ namespace Imaging.Texture
         public static RawTextureBuffer GenerateDirectionalStone(
             int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             byte[]? colorPalette,
             int gridCells = 4,
             bool fillArea = false)
         {
             var buffer = new RawTextureBuffer(width, height);
+
+            if (colorPalette == null || colorPalette.Length < 12)
+            {
+                return buffer; // Invalid palette, return empty buffer
+            }
 
             if (noiseGenInstance is not NoiseGenerator noiseGen) return buffer;
 
@@ -1324,7 +2276,7 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public static RawTextureBuffer GenerateBrushedSteel(int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             int alpha = 255,
             double grainStretchY = 80.0,
             double grainFrequencyX = 2.0,
@@ -1333,6 +2285,11 @@ namespace Imaging.Texture
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var idx = 0;
@@ -1378,7 +2335,7 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public static RawTextureBuffer GenerateLatex(int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             int alpha = 255,
             double turbulenceSize = 64.0,
             double specularExponent = 18.0,
@@ -1387,6 +2344,11 @@ namespace Imaging.Texture
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var idx = 0;
@@ -1431,7 +2393,7 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public static RawTextureBuffer GenerateLeather(int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             int cellSize = 16,
             int alpha = 255,
             double warpStrength = 8.0,
@@ -1441,6 +2403,11 @@ namespace Imaging.Texture
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
             var rand = new Random(12345);
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var gridCols = (width / cellSize) + 2;
@@ -1532,7 +2499,7 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public static RawTextureBuffer GeneratePolishedSteel(int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             int alpha = 255,
             double reflectionBands = 2.0,
             double warpScale = 48.0,
@@ -1540,6 +2507,11 @@ namespace Imaging.Texture
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var idx = 0;
@@ -1570,157 +2542,6 @@ namespace Imaging.Texture
         }
 
         /// <summary>
-        /// Generates a smooth, volumetric leaf cloud texture with rounded leaf puffs, natural canopy gaps, and spherical directional shading.
-        /// </summary>
-        /// <param name="width">The width.</param>
-        /// <param name="height">The height.</param>
-        /// <param name="noiseGenInstance">The noise gen instance wrapper.</param>
-        /// <param name="colorPalette">The color palette RGB (Highlight, Base, Shadow, Mortar/Gap).</param>
-        /// <param name="gridCells">The number of cell divisions per axis.</param>
-        /// <param name="clusterCoverage">Controls cluster radius (e.g., 0.68 creates clear gaps between leaf puffs).</param>
-        /// <param name="fillArea">If true, fills background gaps with shadow color; if false, gaps are transparent.</param>
-        /// <returns>The generated raw texture buffer.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-        public static RawTextureBuffer GenerateVolumetricLeafCloud(
-            int width,
-            int height,
-            object noiseGenInstance,
-            byte[]? colorPalette,
-            int gridCells = 8,
-            double clusterCoverage = 0.68,
-            bool fillArea = false)
-        {
-            var buffer = new RawTextureBuffer(width, height);
-
-            var activePalette = colorPalette ?? TextureConstants.GetVolumetricLeafCloudConfig().RgbRamp;
-            if (activePalette == null || activePalette.Length < 12) return buffer;
-
-            var cellWidth = (double)width / gridCells;
-            var cellHeight = (double)height / gridCells;
-            var maxRadius = (cellWidth + cellHeight) * 0.5 * clusterCoverage;
-
-            var featurePoints = new (double x, double y)[gridCells, gridCells];
-            var rand = new Random(42);
-
-            for (var gy = 0; gy < gridCells; gy++)
-            {
-                for (var gx = 0; gx < gridCells; gx++)
-                {
-                    var px = gx * cellWidth + (0.2 + 0.6 * rand.NextDouble()) * cellWidth;
-                    var py = gy * cellHeight + (0.2 + 0.6 * rand.NextDouble()) * cellHeight;
-                    featurePoints[gx, gy] = (px, py);
-                }
-            }
-
-            var pixels = buffer.PixelData;
-
-            byte rHi = activePalette[0], gHi = activePalette[1], bHi = activePalette[2];
-            byte rMid = activePalette[3], gMid = activePalette[4], bMid = activePalette[5];
-            byte rShd = activePalette[6], gShd = activePalette[7], bShd = activePalette[8];
-            byte rGap = activePalette[9], gGap = activePalette[10], bGap = activePalette[11];
-
-            for (var y = 0; y < height; y++)
-            {
-                for (var x = 0; x < width; x++)
-                {
-                    var index = (y * width + x) * 4;
-                    var currentGridX = (int)(x / cellWidth);
-                    var currentGridY = (int)(y / cellHeight);
-
-                    var minDist = double.MaxValue;
-                    double closestDx = 0.0, closestDy = 0.0;
-
-                    for (var ny = -1; ny <= 1; ny++)
-                    {
-                        for (var nx = -1; nx <= 1; nx++)
-                        {
-                            var checkX = (currentGridX + nx + gridCells) % gridCells;
-                            var checkY = (currentGridY + ny + gridCells) % gridCells;
-
-                            var point = featurePoints[checkX, checkY];
-                            var px = point.x;
-                            var py = point.y;
-
-                            if (currentGridX + nx < 0) px -= width;
-                            if (currentGridX + nx >= gridCells) px += width;
-                            if (currentGridY + ny < 0) py -= height;
-                            if (currentGridY + ny >= gridCells) py += height;
-
-                            var dx = x - px;
-                            var dy = y - py;
-                            var dist = Math.Sqrt(dx * dx + dy * dy);
-
-                            if (dist < minDist)
-                            {
-                                minDist = dist;
-                                closestDx = dx;
-                                closestDy = dy;
-                            }
-                        }
-                    }
-
-                    var normRadius = minDist / maxRadius;
-
-                    if (normRadius >= 1.0)
-                    {
-                        if (fillArea)
-                        {
-                            pixels[index] = bGap;
-                            pixels[index + 1] = gGap;
-                            pixels[index + 2] = rGap;
-                            pixels[index + 3] = 255;
-                        }
-                        else
-                        {
-                            pixels[index] = 0;
-                            pixels[index + 1] = 0;
-                            pixels[index + 2] = 0;
-                            pixels[index + 3] = 0;
-                        }
-
-                        continue;
-                    }
-
-                    var h = Math.Sqrt(Math.Max(0.0, 1.0 - normRadius * normRadius));
-
-                    var relX = closestDx / maxRadius;
-                    var relY = closestDy / maxRadius;
-                    var light = Math.Clamp(h * 0.6 - (relX + relY) * 0.35 + 0.40, 0.0, 1.0);
-
-                    if (noiseGenInstance is NoiseGenerator noiseGen)
-                    {
-                        var grit = (noiseGen.GetNoise(x, y) - 0.5) * 0.08;
-                        light = Math.Clamp(light + grit, 0.0, 1.0);
-                    }
-
-                    byte r, g, b;
-
-                    if (light > 0.6)
-                    {
-                        var t = (light - 0.6) / 0.4;
-                        r = (byte)Math.Clamp(rMid + (rHi - rMid) * t, 0, 255);
-                        g = (byte)Math.Clamp(gMid + (gHi - gMid) * t, 0, 255);
-                        b = (byte)Math.Clamp(bMid + (bHi - bMid) * t, 0, 255);
-                    }
-                    else
-                    {
-                        var t = light / 0.6;
-                        r = (byte)Math.Clamp(rShd + (rMid - rShd) * t, 0, 255);
-                        g = (byte)Math.Clamp(gMid + (gHi - gMid) * t, 0, 255);
-                        b = (byte)Math.Clamp(bShd + (bMid - bShd) * t, 0, 255);
-                    }
-
-                    pixels[index] = b;
-                    pixels[index + 1] = g;
-                    pixels[index + 2] = r;
-                    pixels[index + 3] = 255;
-                }
-            }
-
-            return buffer;
-        }
-
-        /// <summary>
         /// Generates a smooth, low-noise terrain grass texture with macro patch color variation.
         /// </summary>
         /// <param name="width">The width.</param>
@@ -1734,13 +2555,18 @@ namespace Imaging.Texture
         public static RawTextureBuffer GenerateTerrainGrass(
             int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             byte[]? colorRampRgb = null,
             double macroScale = 48.0,
             int alpha = 255)
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var ramp = colorRampRgb ?? TextureConstants.GetTerrainGrassConfig().RgbRamp!;
@@ -1797,13 +2623,18 @@ namespace Imaging.Texture
         public static RawTextureBuffer GenerateTerrainDirt(
             int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             byte[]? colorRampRgb = null,
             double macroScale = 32.0,
             int alpha = 255)
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var ramp = colorRampRgb ?? TextureConstants.GetTerrainDirtConfig().RgbRamp!;
@@ -1860,13 +2691,18 @@ namespace Imaging.Texture
         public static RawTextureBuffer GenerateMountainRock(
             int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             byte[]? colorRampRgb = null,
             double turbulenceSize = 64.0,
             int alpha = 255)
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var ramp = colorRampRgb ?? TextureConstants.GetMountainRockConfig().RgbRamp!;
@@ -1942,7 +2778,7 @@ namespace Imaging.Texture
         public static RawTextureBuffer GenerateDungeonSandstone(
             int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             byte[]? colorRampRgb = null,
             double layerSpacing = 16.0,
             double warpScale = 40.0,
@@ -1951,6 +2787,11 @@ namespace Imaging.Texture
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var ramp = colorRampRgb ?? TextureConstants.GetDungeonSandstoneConfig().RgbRamp!;
@@ -2010,13 +2851,18 @@ namespace Imaging.Texture
         public static RawTextureBuffer GenerateDungeonSandstoneFlat(
             int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             byte[]? colorRampRgb = null,
             double macroScale = 40.0,
             int alpha = 255)
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var ramp = colorRampRgb ?? TextureConstants.GetDungeonSandstoneFlatConfig().RgbRamp!;
@@ -2077,7 +2923,7 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public static RawTextureBuffer GenerateRawIron(int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             int alpha = 255,
             double macroScale = 32.0,
             byte baseR = 55, byte baseG = 58, byte baseB = 62,
@@ -2085,6 +2931,11 @@ namespace Imaging.Texture
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var idx = 0;
@@ -2126,7 +2977,7 @@ namespace Imaging.Texture
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public static RawTextureBuffer GenerateWroughtIron(int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             int cellSize = 28,
             int alpha = 255,
             double warpStrength = 4.0,
@@ -2136,6 +2987,11 @@ namespace Imaging.Texture
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
             var rand = new Random(54321);
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var gridCols = (width / cellSize) + 2;
@@ -2215,7 +3071,7 @@ namespace Imaging.Texture
         public static RawTextureBuffer GenerateDesertSand(
             int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             byte[]? colorRampRgb = null,
             double rippleScale = 24.0,
             double warpScale = 48.0,
@@ -2224,6 +3080,11 @@ namespace Imaging.Texture
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var ramp = colorRampRgb ?? TextureConstants.GetDesertSandConfig().RgbRamp!;
@@ -2284,13 +3145,18 @@ namespace Imaging.Texture
         public static RawTextureBuffer GenerateDesertSandFlat(
             int width,
             int height,
-            object noiseGenInstance,
+            object? noiseGenInstance,
             byte[]? colorRampRgb = null,
             double macroScale = 48.0,
             int alpha = 255)
         {
             var buffer = new RawTextureBuffer(width, height);
             var span = buffer.AsSpan();
+            if (noiseGenInstance == null)
+            {
+                return buffer;
+            }
+
             dynamic noiseGen = noiseGenInstance;
 
             var ramp = colorRampRgb ?? TextureConstants.GetDesertSandFlatConfig().RgbRamp!;

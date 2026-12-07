@@ -214,7 +214,7 @@ namespace Imaging.Objects.Documents
         /// Loads a document from a file.
         /// </summary>
         /// <param name="path">The path.</param>
-        /// <returns></returns>
+        /// <returns>The loaded <see cref="Document"/>.</returns>
         /// <exception cref="DocumentFormatException">The file is damaged, unsupported or too new.</exception>
         public Document Load(string path)
         {
@@ -228,7 +228,7 @@ namespace Imaging.Objects.Documents
         /// Loads a document from a stream (left open).
         /// </summary>
         /// <param name="input">The input.</param>
-        /// <returns></returns>
+        /// <returns>The loaded <see cref="Document"/>.</returns>
         /// <exception cref="System.ArgumentNullException"></exception>
         /// <exception cref="Imaging.Objects.Documents.DocumentFormatException">
         /// The file is not a valid document container.
@@ -259,7 +259,7 @@ namespace Imaging.Objects.Documents
         /// Reads the specified zip.
         /// </summary>
         /// <param name="zip">The zip.</param>
-        /// <returns></returns>
+        /// <returns>The loaded <see cref="Document"/>.</returns>
         /// <exception cref="Imaging.Objects.Documents.DocumentFormatException">
         /// The container has no {DocumentEntry}.
         /// or
@@ -349,7 +349,7 @@ namespace Imaging.Objects.Documents
         /// <param name="item">The item.</param>
         /// <param name="width">The width.</param>
         /// <param name="height">The height.</param>
-        /// <returns></returns>
+        /// <returns>The loaded <see cref="Layer"/>.</returns>
         /// <exception cref="Imaging.Objects.Documents.DocumentFormatException">
         /// Layer {item.Id} uses the unknown blend mode '{item.Blend}'.
         /// or
@@ -412,7 +412,7 @@ namespace Imaging.Objects.Documents
         /// <param name="item">The item.</param>
         /// <param name="width">The width.</param>
         /// <param name="height">The height.</param>
-        /// <returns></returns>
+        /// <returns>The loaded <see cref="Layer"/>.</returns>
         /// <exception cref="Imaging.Objects.Documents.DocumentFormatException">
         /// Layer {item.Id} has an invalid pixel file name.
         /// or
@@ -441,9 +441,5 @@ namespace Imaging.Objects.Documents
             var pixels = codec.Read(stream, width, height);
             return new RasterLayer(item.Id, item.Name, pixels);
         }
-
-
-
-
     }
 }

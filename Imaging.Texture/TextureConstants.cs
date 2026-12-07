@@ -15,11 +15,6 @@ namespace Imaging.Texture
     /// </summary>
     public static class TextureConstants
     {
-        /// <summary>
-        /// The seed for procedural determinism.
-        /// </summary>
-        public const int DefaultSeed = 42;
-
         // --- RECIPES (CONFIGURATIONS) ---
 
         /// <summary>
@@ -30,22 +25,21 @@ namespace Imaging.Texture
         {
             return new()
             {
-                // Reusing this property for the Voronoi grid size (e.g., 4 cells across)
-                VoronoiGridSize = 4,
-                // Format: Highlight [0-2], Base Stone [3-5], Shadow [6-8], Mortar [9-11]
+                VoronoiGridSize = 6, // Slightly denser distribution avoids massive color patches
+                // Soft gradient: Highlight [0-2], Mid-tone [3-5], Shadow [6-8], Grout [9-11]
                 RgbRamp =  [
-                220,
-                220,
-                220, // Bright edge highlight
-                130,
-                130,
-                130, // Base mid-tone
-                40,
-                40,
-                40, // Deep directional shadow
-                15,
-                15,
-                15 // Dark mortar/grout
+                145,
+                150,
+                158, // Subtle edge highlight
+                110,
+                115,
+                122, // Base slate grey
+                80,
+                85,
+                92, // Soft directional shadow
+                55,
+                58,
+                64 // Muted stone grout/seam
                     ]
             };
         }
@@ -372,10 +366,18 @@ namespace Imaging.Texture
                 VoronoiGridSize = 12, // High cell density creates tight leaf clusters
                 // Format: Highlight [0-2], Base Leaf [3-5], Deep Shadow [6-8], Mortar/Gap [9-11]
                 RgbRamp =  [
-                140, 210, 60, // Bright sunlit leaf highlight
-                50, 140, 35, // Mid-tone foliage green
-                20, 60, 20, // Deep shadow crease
-                10, 30, 10 // Inner dark gap / ambient shadow
+                140,
+                210,
+                60, // Bright sunlit leaf highlight
+                50,
+                140,
+                35, // Mid-tone foliage green
+                20,
+                60,
+                20, // Deep shadow crease
+                10,
+                30,
+                10 // Inner dark gap / ambient shadow
                     ]
             };
         }
@@ -391,10 +393,18 @@ namespace Imaging.Texture
                 VoronoiGridSize = 12, // High cell density creates tight leaf clusters
                 // Format: Highlight [0-2], Base Leaf [3-5], Deep Shadow [6-8], Mortar/Gap [9-11]
                 RgbRamp =  [
-                75, 115, 60, // Muted sunlit leaf highlight
-                43, 80, 45, // Base foliage green (matched to floor)
-                22, 45, 25, // Deep shadow crease
-                10, 22, 12 // Inner dark gap / ambient shadow
+                75,
+                115,
+                60, // Muted sunlit leaf highlight
+                43,
+                80,
+                45, // Base foliage green (matched to floor)
+                22,
+                45,
+                25, // Deep shadow crease
+                10,
+                22,
+                12 // Inner dark gap / ambient shadow
                     ]
             };
         }
@@ -409,10 +419,18 @@ namespace Imaging.Texture
             {
                 VoronoiGridSize = 8, // Grid resolution for rounded leaf puffs
                 RgbRamp =  [
-                140, 210, 60, // Sunlit leaf highlight
-                50, 140, 35, // Mid-tone foliage green
-                20, 60, 20, // Deep shadow crease
-                10, 30, 10 // Inner dark gap / ambient shadow
+                140,
+                210,
+                60, // Sunlit leaf highlight
+                50,
+                140,
+                35, // Mid-tone foliage green
+                20,
+                60,
+                20, // Deep shadow crease
+                10,
+                30,
+                10 // Inner dark gap / ambient shadow
                     ]
             };
         }
@@ -428,9 +446,15 @@ namespace Imaging.Texture
                 TurbulenceSize = 48.0, // Large macro scale for broad field color transitions
                 // Format: Dark Moss [0-2], Mid Meadow [3-5], Warm Highlight [6-8]
                 RgbRamp =  [
-                35, 75, 30, // Deep forest green
-                70, 115, 45, // Mid-tone meadow green
-                95, 135, 55 // Soft sunlit grass accent
+                35,
+                75,
+                30, // Deep forest green
+                70,
+                115,
+                45, // Mid-tone meadow green
+                95,
+                135,
+                55 // Soft sunlit grass accent
                     ]
             };
         }
@@ -446,9 +470,15 @@ namespace Imaging.Texture
                 TurbulenceSize = 32.0, // Macro scale for soil patches
                 // Format: Damp Rich Soil [0-2], Mid Loam [3-5], Soft Dry Silt [6-8]
                 RgbRamp =  [
-                55, 40, 28, // Deep rich damp soil
-                85, 62, 42, // Mid-tone brown loam
-                115, 88, 60 // Soft dry silt highlight
+                55,
+                40,
+                28, // Deep rich damp soil
+                85,
+                62,
+                42, // Mid-tone brown loam
+                115,
+                88,
+                60 // Soft dry silt highlight
                     ]
             };
         }
@@ -464,9 +494,15 @@ namespace Imaging.Texture
                 TurbulenceSize = 64.0, // Macro elevation contours
                 // Format: Deep Shadow Slate [0-2], Cliff Grey [3-5], Ridge Highlight [6-8]
                 RgbRamp =  [
-                45, 50, 55, // Deep slate shadow
-                85, 90, 95, // Mid-tone cliff rock
-                135, 140, 145 // Sunlit mountain ridge highlight
+                45,
+                50,
+                55, // Deep slate shadow
+                85,
+                90,
+                95, // Mid-tone cliff rock
+                135,
+                140,
+                145 // Sunlit mountain ridge highlight
                     ]
             };
         }
@@ -484,9 +520,15 @@ namespace Imaging.Texture
                 WarpStrength = 12.0, // Bedding distortion strength
                 // Format: Seam Line [0-2], Mid Tan Sandstone [3-5], Ochre Layer [6-8]
                 RgbRamp =  [
-                110, 85, 55, // Dark sediment seam
-                160, 130, 90, // Mid-tone tan sandstone
-                205, 175, 130 // Warm ochre highlight band
+                110,
+                85,
+                55, // Dark sediment seam
+                160,
+                130,
+                90, // Mid-tone tan sandstone
+                205,
+                175,
+                130 // Warm ochre highlight band
                     ]
             };
         }
@@ -502,9 +544,15 @@ namespace Imaging.Texture
                 TurbulenceSize = 40.0, // Macro scale for broad, smooth sand patch transitions
                 // Format: Deep Warm Sand [0-2], Mid Tan [3-5], Ochre Highlight [6-8]
                 RgbRamp =  [
-                120, 95, 60, // Deep warm sand shadow
-                165, 135, 95, // Mid-tone tan sandstone
-                210, 180, 135 // Soft sunlit ochre highlight
+                120,
+                95,
+                60, // Deep warm sand shadow
+                165,
+                135,
+                95, // Mid-tone tan sandstone
+                210,
+                180,
+                135 // Soft sunlit ochre highlight
                     ]
             };
         }
@@ -518,8 +566,12 @@ namespace Imaging.Texture
             return new()
             {
                 TurbulenceSize = 32.0,
-                CenterRgb =  [55, 58, 62], // Dark matte cast iron base
-                EdgeRgb =  [110, 115, 122] // Micro-pitting highlight tone
+                CenterRgb =  [55,
+                58,
+                62], // Dark matte cast iron base
+                EdgeRgb =  [110,
+                115,
+                122] // Micro-pitting highlight tone
             };
         }
 
@@ -533,8 +585,12 @@ namespace Imaging.Texture
             {
                 CellSize = 28,
                 WarpStrength = 4.0,
-                CenterRgb =  [85, 90, 98], // Hammer face highlight
-                EdgeRgb =  [25, 27, 30] // Deep forged crease/shadow
+                CenterRgb =  [85,
+                90,
+                98], // Hammer face highlight
+                EdgeRgb =  [25,
+                27,
+                30] // Deep forged crease/shadow
             };
         }
 
@@ -551,10 +607,18 @@ namespace Imaging.Texture
                 WarpStrength = 8.0,
                 // Dark Oxidized Iron Base -> Deep Corrosion -> Rich Oxide Rust -> Ochre Highlight
                 RgbRamp =  [
-                35, 35, 40, // Oxidized dark iron base
-                90, 35, 15, // Deep corrosion shadow
-                175, 70, 20, // Rich iron oxide rust
-                215, 120, 35 // Flaky ochre rust highlight
+                35,
+                35,
+                40, // Oxidized dark iron base
+                90,
+                35,
+                15, // Deep corrosion shadow
+                175,
+                70,
+                20, // Rich iron oxide rust
+                215,
+                120,
+                35 // Flaky ochre rust highlight
                     ]
             };
         }
@@ -572,9 +636,15 @@ namespace Imaging.Texture
                 WarpStrength = 6.0, // Soft ripple drift
                 // Silt/Shadow [0-2], Mid Tan / Dune Gold [3-5], Warm Pale Sunlit Sand [6-8]
                 RgbRamp =  [
-                165, 130, 80, // Soft silt shadow / wet sand
-                215, 180, 120, // Mid-tone golden desert sand
-                240, 210, 155 // Warm pale highlight
+                165,
+                130,
+                80, // Soft silt shadow / wet sand
+                215,
+                180,
+                120, // Mid-tone golden desert sand
+                240,
+                210,
+                155 // Warm pale highlight
                     ]
             };
         }
@@ -590,9 +660,15 @@ namespace Imaging.Texture
                 TurbulenceSize = 48.0, // Macro scale for broad, smooth sand patch transitions
                 // Deep Silt [0-2], Muted Tan Sand [3-5], Soft Warm Sand [6-8]
                 RgbRamp =  [
-                155, 125, 75, // Muted damp silt shadow
-                205, 170, 110, // Smooth mid-tone sand
-                230, 200, 145 // Soft low-contrast highlight
+                155,
+                125,
+                75, // Muted damp silt shadow
+                205,
+                170,
+                110, // Smooth mid-tone sand
+                230,
+                200,
+                145 // Soft low-contrast highlight
                     ]
             };
         }
@@ -607,9 +683,15 @@ namespace Imaging.Texture
             {
                 TurbulenceSize = 48.0,
                 RgbRamp =  [
-                80, 50, 10, // Deep gold shadow
-                210, 175, 60, // Rich gold mid-tone
-                255, 235, 150 // Bright highlight gold
+                80,
+                50,
+                10, // Deep gold shadow
+                210,
+                175,
+                60, // Rich gold mid-tone
+                255,
+                235,
+                150 // Bright highlight gold
                     ]
             };
         }
@@ -624,9 +706,15 @@ namespace Imaging.Texture
             {
                 TurbulenceSize = 48.0,
                 RgbRamp =  [
-                90, 40, 25, // Deep copper shadow
-                180, 100, 65, // Rich copper mid-tone
-                235, 150, 110 // Bright copper highlight
+                90,
+                40,
+                25, // Deep copper shadow
+                180,
+                100,
+                65, // Rich copper mid-tone
+                235,
+                150,
+                110 // Bright copper highlight
                     ]
             };
         }
@@ -641,9 +729,15 @@ namespace Imaging.Texture
             {
                 TurbulenceSize = 32.0,
                 RgbRamp =  [
-                110, 55, 30, // Deep terracotta shadow
-                165, 95, 60, // Mid-tone clay
-                210, 135, 95 // Soft sandy highlight
+                110,
+                55,
+                30, // Deep terracotta shadow
+                165,
+                95,
+                60, // Mid-tone clay
+                210,
+                135,
+                95 // Soft sandy highlight
                     ]
             };
         }

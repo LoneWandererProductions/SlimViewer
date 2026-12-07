@@ -1,4 +1,4 @@
-/*
+﻿/*
  * COPYRIGHT:   See COPYING in the top level directory
  * PROJECT:     Imaging.Objects.Documents;
  * FILE:        ShapeLayer.cs
@@ -19,7 +19,7 @@ namespace Imaging.Objects.Documents
         /// <summary>
         /// The shapes
         /// </summary>
-        private readonly List<Shape> _shapes = new();
+        private readonly List<Shape>? _shapes = new();
 
         /// <summary>
         /// Creates an empty shape layer.
@@ -46,7 +46,7 @@ namespace Imaging.Objects.Documents
         /// <value>
         /// The shapes.
         /// </value>
-        public IReadOnlyList<Shape> Shapes => _shapes;
+        public IReadOnlyList<Shape>? Shapes => _shapes;
 
         /// <summary>
         /// Gets the index of the shape with the given id, or -1.
@@ -110,7 +110,7 @@ namespace Imaging.Objects.Documents
         /// </summary>
         /// <param name="index">The index.</param>
         /// <param name="shape">The shape.</param>
-        /// <returns></returns>
+        /// <returns>The old <see cref="Shape"/> that was replaced.</returns>
         /// <exception cref="System.ArgumentNullException"></exception>
         /// <exception cref="System.ArgumentException"></exception>
         public Shape Replace(int index, Shape shape)
